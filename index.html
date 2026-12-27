@@ -101,19 +101,25 @@ svg{display:block}
 /* ---------- HUD ---------- */
 .hud{position:absolute;inset:0;transition:opacity .35s}
 .hud.off{opacity:0;visibility:hidden}
+/* The controls are small, dark and see-through, and keep to the edges. A phone held sideways reports the same margin at both ends, though its camera is at one: the
+   other end needs room for the rounded corners only (ui.js sets cam-l or cam-r). The bottom margin is for the bar in the middle, away from the thumbs. */
+.hud{--sb:min(env(safe-area-inset-bottom,0px),8px)}
+.cam-l .hud{--sr:min(env(safe-area-inset-right,0px),22px)}.cam-r .hud{--sl:min(env(safe-area-inset-left,0px),22px)}
 .hud>*{position:absolute}
-.mini{left:calc(var(--pad) + var(--sl));top:calc(var(--pad) + var(--st));width:calc(116px*var(--s));height:calc(116px*var(--s));border-radius:50%;pointer-events:auto;background:#efe5d3;
+.mini{left:calc(var(--pad) + var(--sl));top:calc(var(--pad) + var(--st));width:calc(82px*var(--s));height:calc(82px*var(--s));opacity:.86;border-radius:50%;pointer-events:auto;background:#efe5d3;
   box-shadow:0 0 0 3px var(--white),0 0 0 4px rgba(43,32,26,.45),0 3px 8px rgba(30,19,13,.35)}
 .mini canvas{width:100%;height:100%;border-radius:50%;display:block}
-.mini .me{position:absolute;left:50%;top:62%;width:calc(22px*var(--s));height:calc(26px*var(--s));transform:translate(-50%,-50%)}
+.mini .me{position:absolute;left:50%;top:62%;width:calc(16px*var(--s));height:calc(19px*var(--s));transform:translate(-50%,-50%)}
 .mini .north{position:absolute;left:50%;top:50%;width:0;height:0}
-.mini .north b{position:absolute;left:calc(-10px*var(--s));top:calc(-68px*var(--s));width:calc(20px*var(--s));height:calc(20px*var(--s));border-radius:50%;background:var(--ink);color:#fff;font:700 calc(13px*var(--s))/calc(20px*var(--s)) var(--font);text-align:center}
+.mini .north b{position:absolute;left:calc(-7.5px*var(--s));top:calc(-48px*var(--s));width:calc(15px*var(--s));height:calc(15px*var(--s));border-radius:50%;background:var(--ink);color:#fff;font:700 calc(10px*var(--s))/calc(15px*var(--s)) var(--font);text-align:center}
 .mini .dusk{position:absolute;inset:0;border-radius:50%;background:#1d2237;opacity:0;mix-blend-mode:multiply;transition:opacity 1.5s}
 .night .mini .dusk{opacity:.55}
-.tools{right:calc(var(--pad) + var(--sr));top:calc(var(--pad) + var(--st));display:flex;gap:10px}
-.tool{width:calc(50px*var(--s));height:calc(50px*var(--s));border-radius:10px;background:rgba(255,253,248,.93);color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(43,32,26,.3),0 2px 6px rgba(30,19,13,.3)}
-.tool svg{width:56%;height:56%}
-.tool:active{background:var(--buff)}
+.tools{right:calc(var(--pad) + var(--sr));top:calc(var(--pad) + var(--st));display:flex;gap:8px}
+#ui:not(.afoot):not(.cycling) .tools{right:calc(var(--pad) + var(--sr) + 91px*var(--s))} /* beside the dial */
+.tool{position:relative;width:calc(38px*var(--s));height:calc(38px*var(--s));border-radius:50%;background:rgba(30,22,17,.34);box-shadow:inset 0 0 0 1.5px rgba(255,253,248,.5);color:#fff;display:grid;place-items:center}
+.tool svg{width:50%;height:50%}
+.tool::after,.mini::after{content:"";position:absolute;inset:-4px;border-radius:50%} /* the finger gets more than the eye */
+.tool:active{background:rgba(11,122,131,.8)}
 
 /* street plate: white line inset on municipal blue, two screws */
 .plate{display:inline-block;background:var(--sign);color:#fff;border-radius:7px;padding:5px;box-shadow:0 0 0 1px rgba(10,20,45,.5),0 3px 7px rgba(30,19,13,.35);text-align:center;max-width:100%}
@@ -122,23 +128,28 @@ svg{display:block}
 .plate>div::before{left:6px}.plate>div::after{right:6px}
 .plate .fa{display:block;font-weight:700;font-size:calc(20px*var(--s));line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plate .en{display:block;font-weight:600;font-size:calc(13.5px*var(--s));line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.street{left:50%;top:calc(var(--pad) + var(--st));transform:translateX(-50%);perspective:500px;max-width:min(calc(100% - 296px*var(--s) - var(--sl) - var(--sr)),calc(400px*var(--s)))}
-.street .plate{transition:transform .2s ease-in,opacity .2s;transform-origin:50% 0;backface-visibility:hidden}
+.street{left:50%;top:calc(var(--pad) + var(--st));transform:translateX(-50%);perspective:500px;max-width:min(calc(100% - 362px*var(--s) - 36px - 2*var(--sr)),420px)}
+.street .plate{transition:transform .2s ease-in,opacity .2s;transform-origin:50% 0;backface-visibility:hidden;padding:0;background:rgba(23,73,154,.72);border-radius:15px;box-shadow:none}
+.street .plate>div{border:0;padding:2px 14px 3px;display:flex;gap:10px;align-items:center;min-width:0}
+.street .plate>div::before,.street .plate>div::after{display:none}
+.street .plate span{min-width:0;font-size:max(12px,calc(11.5px*var(--s)));line-height:1.75}.street .plate .fa{font-size:max(13.5px,calc(13.5px*var(--s)));flex-shrink:.5}
+@media (max-width:760px){.street .plate>div{display:block;padding:1px 14px 4px}.street .plate span{line-height:1.4}}
+.street.rest .plate{opacity:0;transition:opacity 1.2s} /* the name has been read */
 .street.turning .plate{transform:rotateX(-88deg);opacity:.2}
 .street.none .plate{transform:translateY(-130%);opacity:0}
 
-/* from the driver's seat the car's own rev counter is in view */
-.seat .tacho{display:none}
-/* the gauges sit on the right between the buttons and the pedals, clear of the car and the road */
-.dials{right:calc(var(--pad) + var(--sr));top:calc(var(--pad) + var(--st) + 62px*var(--s));width:calc(162px*var(--s));height:calc(106px*var(--s))}
+/* only the speed on the screen: the rev counter is in the car, seen from the driver's seat */
+.tacho{display:none}
+/* the dial has the top right corner */
+.dials{right:calc(var(--pad) + var(--sr));top:calc(var(--pad) + var(--st));width:calc(80px*var(--s));height:calc(80px*var(--s));opacity:.88}
 .dial{position:absolute;border-radius:50%}
 .dial canvas,.dial .needle{position:absolute;inset:0;width:100%;height:100%}
-.speedo{width:calc(106px*var(--s));height:calc(106px*var(--s));right:0;bottom:0}
+.speedo{inset:0}
 .tacho{width:calc(62px*var(--s));height:calc(62px*var(--s));left:0;bottom:0}
 .needle{will-change:transform}
 .dial .odo{inset:auto;left:32%;top:78%;width:36%;height:11.5%}
 
-.toast{left:50%;top:calc(var(--pad) + var(--st) + 72px*var(--s));transform:translate(-50%,-8px);opacity:0;background:var(--plaster);color:var(--ink);border-radius:8px;padding:9px 16px;font-weight:600;font-size:15px;box-shadow:0 3px 8px rgba(30,19,13,.35);transition:opacity .2s,transform .2s;max-width:min(76vw,440px);text-align:center;z-index:50;position:absolute;width:max-content}
+.toast{left:50%;top:calc(var(--pad) + var(--st) + 50px*var(--s));transform:translate(-50%,-8px);opacity:0;background:var(--plaster);color:var(--ink);border-radius:8px;padding:9px 16px;font-weight:600;font-size:15px;box-shadow:0 3px 8px rgba(30,19,13,.35);transition:opacity .2s,transform .2s;max-width:min(76vw,440px);text-align:center;z-index:50;position:absolute;width:max-content}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- driving controls (built by controls.js) ---------- */
@@ -146,29 +157,30 @@ svg{display:block}
 .controls>*{position:absolute;pointer-events:none}
 .controls.paused,.controls.keys>*{opacity:0}
 .controls>*{transition:opacity .25s}
-.steer-slider{left:calc(18px + var(--sl));bottom:calc(20px + var(--sb));width:calc(206px*var(--s));height:calc(78px*var(--s));will-change:transform}
-.steer-slider .rail{position:absolute;inset:calc(9px*var(--s)) 0;border-radius:calc(30px*var(--s));background:rgba(36,25,18,.46);box-shadow:inset 0 0 0 2px rgba(255,253,248,.62)}
+.steer-slider{left:calc(18px + var(--sl));bottom:calc(18px + var(--sb));width:calc(158px*var(--s));height:calc(60px*var(--s));opacity:.74;will-change:transform}
+.steer-slider .rail{position:absolute;inset:calc(7px*var(--s)) 0;border-radius:calc(23px*var(--s));background:rgba(36,25,18,.46);box-shadow:inset 0 0 0 2px rgba(255,253,248,.62)}
 .steer-slider .rail svg{position:absolute;inset:0;width:100%;height:100%}
-.steer-slider .knob{position:absolute;left:50%;top:50%;width:calc(74px*var(--s));height:calc(74px*var(--s));margin:calc(-37px*var(--s));will-change:transform}
+.steer-slider .knob{position:absolute;left:50%;top:50%;width:calc(56px*var(--s));height:calc(56px*var(--s));margin:calc(-28px*var(--s));will-change:transform}
 .steer-buttons{left:calc(18px + var(--sl));bottom:calc(18px + var(--sb));display:flex;gap:calc(12px*var(--s))}
-.steer-buttons i{width:calc(96px*var(--s));height:calc(96px*var(--s));border-radius:calc(16px*var(--s));background:rgba(36,25,18,.46);box-shadow:inset 0 0 0 2px rgba(255,253,248,.62);display:grid;place-items:center;transition:transform .08s,background .1s}
+.steer-buttons i{width:calc(74px*var(--s));height:calc(74px*var(--s));border-radius:calc(16px*var(--s));background:rgba(30,22,17,.34);box-shadow:inset 0 0 0 1.5px rgba(255,253,248,.5);color:#fff;display:grid;place-items:center;transition:transform .08s,background .1s}
 .steer-buttons i svg{width:54%;height:54%}
 .steer-buttons i.on{background:rgba(11,122,131,.9);transform:scale(.96)}
-.steer-wheel{left:calc(16px + var(--sl));bottom:calc(10px + var(--sb));width:calc(184px*var(--s));height:calc(184px*var(--s));will-change:transform}
+.steer-wheel{left:calc(16px + var(--sl));bottom:calc(10px + var(--sb));width:calc(146px*var(--s));height:calc(146px*var(--s));opacity:.74;will-change:transform}
 .pedal{perspective:calc(420px*var(--s))}
 .pedal svg{width:100%;height:100%;transform-origin:50% 100%;transition:transform .09s ease-out;filter:none}
-.gas{right:calc(16px + var(--sr));bottom:calc(12px + var(--sb));width:calc(82px*var(--s));height:calc(142px*var(--s))}
-.brake{right:calc(112px*var(--s) + var(--sr));bottom:calc(12px + var(--sb));width:calc(102px*var(--s));height:calc(98px*var(--s))}
-.pedal.on svg>path:first-child{fill-opacity:.95;stroke:#fff;stroke-width:3.5}.pedal.on g{fill-opacity:.85}
+.gas{right:calc(12px + var(--sr));bottom:calc(16px + var(--sb));width:calc(60px*var(--s));height:calc(104px*var(--s))}
+.brake{right:calc(12px + 72px*var(--s) + var(--sr));bottom:calc(16px + var(--sb));width:calc(74px*var(--s));height:calc(71px*var(--s))}
 .gas.on svg{transform:rotateX(26deg) translateY(3px)}
 .brake.on svg{transform:rotateX(24deg) translateY(3px)}
-.knobbtn{width:calc(56px*var(--s));height:calc(56px*var(--s));border-radius:50%;background:rgba(36,25,18,.52);box-shadow:inset 0 0 0 2px rgba(255,253,248,.62);display:grid;place-items:center;transition:background .1s,transform .08s}
-.knobbtn svg{width:58%;height:58%}
+.pedal svg>path:first-child{fill-opacity:.36;stroke-width:2.4}.pedal g{fill-opacity:.4}
+.pedal.on svg>path:first-child{fill-opacity:.95;stroke:#fff;stroke-width:3.5}.pedal.on g{fill-opacity:.85}
+.knobbtn{width:calc(43px*var(--s));height:calc(43px*var(--s));border-radius:50%;background:rgba(30,22,17,.34);box-shadow:inset 0 0 0 1.5px rgba(255,253,248,.5);color:#fff;display:grid;place-items:center;transition:background .1s,transform .08s}
+.knobbtn svg{width:55%;height:55%}
 .knobbtn.on{background:var(--brick);transform:scale(.95)}
-.handbrake{right:calc(160px*var(--s) + var(--sr));bottom:calc(126px*var(--s) + var(--sb))}
-.sprint{right:calc(160px*var(--s) + var(--sr));bottom:calc(126px*var(--s) + var(--sb));visibility:hidden}
+.handbrake{right:calc(12px + 158px*var(--s) + var(--sr));bottom:calc(20px + var(--sb))}
+.sprint{right:calc(12px + 158px*var(--s) + var(--sr));bottom:calc(20px + var(--sb));visibility:hidden}
 .cycling .sprint{visibility:visible}.cycling .handbrake{visibility:hidden}.cycling .dials{display:none}
-.horn{right:calc(94px*var(--s) + 6px + var(--sr));bottom:calc(126px*var(--s) + var(--sb))}
+.horn{right:calc(12px + 94px*var(--s) + var(--sr));bottom:calc(16px + 82px*var(--s) + var(--sb))}
 
 /* ---------- sheets ---------- */
 .shade{position:absolute;inset:0;background:rgba(30,19,13,.38);pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s;z-index:40}
@@ -249,9 +261,9 @@ input.day{--track:linear-gradient(to right,#1b2546 0 14%,#50507c 20%,#e8a879 25.
   .grid{grid-template-columns:1fr;align-content:start;overflow-y:auto;touch-action:pan-y}
   .foot{flex-wrap:wrap}
   .start-in{flex-direction:column;align-items:stretch}.go{width:100%}.name .fa{font-size:27vw}
-  .steer-slider{width:calc(160px*var(--s))}
-  .brake{right:calc(104px*var(--s) + var(--sr));width:calc(82px*var(--s))}
-  .street{top:calc(var(--pad) + var(--st) + 182px*var(--s));max-width:90%}
+  .steer-slider{width:calc(150px*var(--s))}
+  .handbrake,.sprint{right:calc(156px*var(--s) + var(--sr));bottom:calc(102px*var(--s) + var(--sb))}
+  .street{top:calc(var(--pad) + var(--st) + 96px*var(--s));max-width:90%}
   .pick{flex-direction:column;max-width:92%;width:max-content;bottom:calc(30px + var(--sb))}
 }
 @media (prefers-reduced-motion:reduce){.sheet,.wall,.street .plate{transition-duration:.01s}}
